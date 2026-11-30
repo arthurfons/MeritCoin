@@ -13,12 +13,16 @@ import {
 import { JwtPayload } from '../auth/jwt-payload';
 import { Role } from '../auth/roles.enum';
 import { PrismaService } from '../prisma/prisma.service';
+import { ActorContextService } from './actor-context.service';
 import { CreateMissionDto } from './dto/create-mission.dto';
 import { ReviewCompletionDto } from './dto/review-completion.dto';
 
 @Injectable()
 export class MissionsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly actorContexts: ActorContextService,
+  ) {}
 
   async create(dto: CreateMissionDto, actor: JwtPayload) {
     if (
@@ -41,7 +45,7 @@ export class MissionsService {
       throw new BadRequestException('Missão de turma exige classId');
     }
 
-    const ctx = await this.actorContext(actor);
+    const ctx = await this.actorContexts.resolve(actor);
     if (!ctx.institutionId) throw new ForbiddenException();
 
     let teacherId: string | undefined;
@@ -81,7 +85,7 @@ export class MissionsService {
   }
 
   async listForActor(actor: JwtPayload) {
-    const ctx = await this.actorContext(actor);
+    const ctx = await this.actorContexts.resolve(actor);
 
     if (actor.role === Role.ALUNO) {
       const student = await this.prisma.studentProfile.findUnique({
@@ -94,7 +98,10 @@ export class MissionsService {
           institutionId: student.institutionId,
           OR: [
             { scope: MissionScope.SCHOOL },
-            { scope: MissionScope.CLASS, classId: student.classId ?? undefined },
+            {
+              scope: MissionScope.CLASS,
+              classId: student.classId ?? undefined,
+            },
           ],
         },
         include: {
@@ -197,9 +204,7 @@ export class MissionsService {
         },
       });
       if (existing) {
-        throw new BadRequestException(
-          'Você já enviou ou concluiu esta missão',
-        );
+        throw new BadRequestException('Você já enviou ou concluiu esta missão');
       }
     }
 
@@ -221,7 +226,7 @@ export class MissionsService {
     ) {
       throw new ForbiddenException();
     }
-    const ctx = await this.actorContext(actor);
+    const ctx = await this.actorContexts.resolve(actor);
 
     return this.prisma.missionCompletion.findMany({
       where: {
@@ -244,7 +249,9 @@ export class MissionsService {
       },
       include: {
         mission: true,
-        student: { include: { schoolClass: true, user: { select: { email: true } } } },
+        student: {
+          include: { schoolClass: true, user: { select: { email: true } } },
+        },
       },
       orderBy: { submittedAt: 'asc' },
     });
@@ -310,44 +317,5 @@ export class MissionsService {
 
       return updated;
     });
-  }
-
-  private async actorContext(actor: JwtPayload) {
-    if (actor.role === Role.ESCOLA) {
-      const school = await this.prisma.schoolProfile.findUnique({
-        where: { userId: actor.sub },
-      });
-      return {
-        institutionId: school?.institutionId,
-        teacherId: undefined as string | undefined,
-        classIds: [] as string[],
-      };
-    }
-    if (actor.role === Role.PROFESSOR) {
-      const teacher = await this.prisma.teacherProfile.findUnique({
-        where: { userId: actor.sub },
-        include: { classes: true },
-      });
-      return {
-        institutionId: teacher?.institutionId,
-        teacherId: teacher?.id,
-        classIds: teacher?.classes.map((c) => c.classId) ?? [],
-      };
-    }
-    if (actor.role === Role.ADMIN) {
-      const inst = await this.prisma.institution.findFirst({
-        where: { active: true },
-      });
-      return {
-        institutionId: inst?.id,
-        teacherId: undefined as string | undefined,
-        classIds: [] as string[],
-      };
-    }
-    return {
-      institutionId: undefined as string | undefined,
-      teacherId: undefined as string | undefined,
-      classIds: [] as string[],
-    };
   }
 }
