@@ -7,6 +7,7 @@ import {
 import { WalletTxType } from '@prisma/client';
 import { JwtPayload } from '../auth/jwt-payload';
 import { Role } from '../auth/roles.enum';
+import { coinsReceivedEmail } from '../common/email-templates';
 import { MailNotifierService } from '../common/mail-notifier.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { TransferCoinsDto } from './dto/transfer-coins.dto';
@@ -110,13 +111,12 @@ export class WalletsService {
       email: {
         to: student.user.email,
         subject: 'MeritCoin — voce recebeu moedas',
-        html: `
-          <h2>Reconhecimento recebido</h2>
-          <p><strong>Professor:</strong> ${teacher.fullName}</p>
-          <p><strong>Quantidade:</strong> ${dto.amount}</p>
-          <p><strong>Motivo:</strong> ${dto.message}</p>
-          <p><strong>Seu saldo atual:</strong> ${result.studentBalance}</p>
-        `,
+        html: coinsReceivedEmail({
+          teacherName: teacher.fullName,
+          amount: dto.amount,
+          message: dto.message,
+          balance: result.studentBalance,
+        }),
       },
     });
 

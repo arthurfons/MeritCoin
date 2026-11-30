@@ -7,6 +7,10 @@ import {
 import { CouponStatus, WalletTxType } from '@prisma/client';
 import { JwtPayload } from '../auth/jwt-payload';
 import { Role } from '../auth/roles.enum';
+import {
+  redemptionCompanyEmail,
+  redemptionStudentEmail,
+} from '../common/email-templates';
 import { MailNotifierService } from '../common/mail-notifier.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { generateCouponCode } from './coupon-code';
@@ -131,25 +135,22 @@ export class RewardsService {
       email: {
         to: student.user.email,
         subject: 'MeritCoin — cupom de resgate',
-        html: `
-          <h2>Resgate confirmado</h2>
-          <p><strong>Vantagem:</strong> ${reward.title}</p>
-          <p><strong>Custo:</strong> ${reward.costCoins} moedas</p>
-          <p><strong>Cupom:</strong> <code>${couponCode}</code></p>
-          <p>Apresente este codigo na troca presencial.</p>
-        `,
+        html: redemptionStudentEmail({
+          rewardTitle: reward.title,
+          costCoins: reward.costCoins,
+          couponCode,
+        }),
       },
     });
 
     await this.mail.enqueueEmail({
       toEmail: reward.company.user.email,
       subject: 'MeritCoin — novo resgate para conferencia',
-      htmlBody: `
-        <h2>Resgate pendente de conferencia</h2>
-        <p><strong>Vantagem:</strong> ${reward.title}</p>
-        <p><strong>Aluno:</strong> ${student.fullName}</p>
-        <p><strong>Cupom:</strong> <code>${couponCode}</code></p>
-      `,
+      htmlBody: redemptionCompanyEmail({
+        rewardTitle: reward.title,
+        studentName: student.fullName,
+        couponCode,
+      }),
       createdById: actor.sub,
     });
 
