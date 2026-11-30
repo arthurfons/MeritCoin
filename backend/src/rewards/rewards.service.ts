@@ -9,6 +9,7 @@ import { JwtPayload } from '../auth/jwt-payload';
 import { Role } from '../auth/roles.enum';
 import { MailNotifierService } from '../common/mail-notifier.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { WalletLedgerService } from '../wallets/wallet-ledger.service';
 import { generateCouponCode } from './coupon-code';
 import { CreateRewardDto } from './dto/create-reward.dto';
 
@@ -17,6 +18,7 @@ export class RewardsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly mail: MailNotifierService,
+    private readonly ledger: WalletLedgerService,
   ) {}
 
   private async companyOf(actor: JwtPayload) {
@@ -96,10 +98,6 @@ export class RewardsService {
       if (fresh.balance < reward.costCoins) {
         throw new BadRequestException('Saldo insuficiente');
       }
-      const s = await tx.studentProfile.update({
-        where: { id: student.id },
-        data: { balance: { decrement: reward.costCoins } },
-      });
       const red = await tx.redemption.create({
         data: {
           studentId: student.id,
@@ -110,15 +108,12 @@ export class RewardsService {
         },
         include: { reward: true },
       });
-      await tx.walletTransaction.create({
-        data: {
-          type: WalletTxType.REDEMPTION,
-          amount: -reward.costCoins,
-          balanceAfter: s.balance,
-          description: `Resgate: ${reward.title}`,
-          studentId: student.id,
-          redemptionId: red.id,
-        },
+      await this.ledger.applyToStudent(tx, {
+        studentId: student.id,
+        amount: -reward.costCoins,
+        type: WalletTxType.REDEMPTION,
+        description: `Resgate: ${reward.title}`,
+        redemptionId: red.id,
       });
       return red;
     });

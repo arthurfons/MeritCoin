@@ -13,12 +13,16 @@ import {
 import { JwtPayload } from '../auth/jwt-payload';
 import { Role } from '../auth/roles.enum';
 import { PrismaService } from '../prisma/prisma.service';
+import { WalletLedgerService } from '../wallets/wallet-ledger.service';
 import { CreateMissionDto } from './dto/create-mission.dto';
 import { ReviewCompletionDto } from './dto/review-completion.dto';
 
 @Injectable()
 export class MissionsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly ledger: WalletLedgerService,
+  ) {}
 
   async create(dto: CreateMissionDto, actor: JwtPayload) {
     if (
@@ -94,7 +98,10 @@ export class MissionsService {
           institutionId: student.institutionId,
           OR: [
             { scope: MissionScope.SCHOOL },
-            { scope: MissionScope.CLASS, classId: student.classId ?? undefined },
+            {
+              scope: MissionScope.CLASS,
+              classId: student.classId ?? undefined,
+            },
           ],
         },
         include: {
@@ -197,9 +204,7 @@ export class MissionsService {
         },
       });
       if (existing) {
-        throw new BadRequestException(
-          'Você já enviou ou concluiu esta missão',
-        );
+        throw new BadRequestException('Você já enviou ou concluiu esta missão');
       }
     }
 
@@ -244,7 +249,9 @@ export class MissionsService {
       },
       include: {
         mission: true,
-        student: { include: { schoolClass: true, user: { select: { email: true } } } },
+        student: {
+          include: { schoolClass: true, user: { select: { email: true } } },
+        },
       },
       orderBy: { submittedAt: 'asc' },
     });
@@ -291,20 +298,11 @@ export class MissionsService {
       });
 
       if (dto.status === MissionCompletionStatus.APPROVED) {
-        const s = await tx.studentProfile.update({
-          where: { id: completion.studentId },
-          data: {
-            balance: { increment: completion.mission.rewardCoins },
-          },
-        });
-        await tx.walletTransaction.create({
-          data: {
-            type: WalletTxType.MISSION_REWARD,
-            amount: completion.mission.rewardCoins,
-            balanceAfter: s.balance,
-            description: `Missao: ${completion.mission.title}`,
-            studentId: completion.studentId,
-          },
+        await this.ledger.applyToStudent(tx, {
+          studentId: completion.studentId,
+          amount: completion.mission.rewardCoins,
+          type: WalletTxType.MISSION_REWARD,
+          description: `Missao: ${completion.mission.title}`,
         });
       }
 
