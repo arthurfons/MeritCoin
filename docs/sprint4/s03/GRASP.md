@@ -1,6 +1,6 @@
 # Refatorações GRASP — Lab04S03
 
-Aplicadas no código de https://github.com/BernardoApl/Sistema-de-Moeda-Estudantil, commit `8a4eca7`, pasta `Entrega Sprint 3/sistema`. Cada uma é um patch independente sobre `main`. Os 26 testes do projeto passaram de novo em cada branch.
+Aplicadas no código de https://github.com/BernardoApl/Sistema-de-Moeda-Estudantil, pasta `Entrega Sprint 3/sistema`. O código dessa pasta em `be215e0` (01/12/2026) é o mesmo de `8a4eca7`. Cada patch continua aplicando sobre `main`. Os 26 testes passaram de novo em `be215e0` e, na leitura anterior, em cada branch.
 
 ## 1) Information Expert — código do cupom
 

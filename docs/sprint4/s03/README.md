@@ -1,6 +1,6 @@
 # Lab04S03 — Análise crítica + GRASP
 
-Projeto analisado: https://github.com/BernardoApl/Sistema-de-Moeda-Estudantil (commit `8a4eca7`).
+Projeto analisado: https://github.com/BernardoApl/Sistema-de-Moeda-Estudantil (commit `be215e0`, releitura em 01/12/2026).
 
 | Item | Arquivo |
 |------|---------|

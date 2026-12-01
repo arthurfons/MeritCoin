@@ -8,10 +8,10 @@
 | Nosso projeto | [MeritCoin](https://github.com/arthurfons/MeritCoin) |
 | Projeto analisado | Sistema de Moeda Estudantil — Bernardo Augusto Pereira, Bruno Kenji Fantucci, João Gabriel e Murilo Duarte Moura |
 | Repositório | https://github.com/BernardoApl/Sistema-de-Moeda-Estudantil |
-| Commit lido | `8a4eca7` (`Feat: relatorio`, branch `main`, 24/11/2026) |
-| Data da análise | 24/11/2026 (horário de Brasília) |
+| Commit lido | `be215e0` (`Completa relatório de avaliação e refatorações GRASP`, branch `main`, 30/11/2026) |
+| Data da análise | 01/12/2026, por volta das 16:46 (horário de Brasília) |
 
-A leitura cobriu o README, as pastas de entrega, os diagramas de Lab04S01 e Lab04S02 e o código em `Entrega Sprint 3/sistema`. A execução local e a suíte de testes foram feitas de fato. PostgreSQL e SMTP reais não foram exercitados.
+Esta é a segunda leitura. A primeira, em 24/11/2026, usou o commit `8a4eca7`. Entre as duas, o código de `Entrega Sprint 3/sistema` não mudou. Mudaram o README (`e1b3b38`, 24/11/2026) e o relatório Lab04S03 do próprio grupo (`be215e0`, 30/11/2026), que avalia outro repositório Java. A suíte local foi executada de novo neste commit. PostgreSQL e SMTP reais não foram inspecionados por dentro; o site publicado foi exercitado pelo navegador HTTP.
 
 ## 2. Arquitetura e tecnologias utilizadas
 
@@ -25,7 +25,7 @@ O desenho é MVC de um projeto pequeno e dá para achar cada fluxo. O ponto frac
 
 ## 3. Organização do GitHub
 
-O histórico consultado tem 16 commits, todos de `BernardoApl`, entre 06/10/2026 e 24/11/2026. O README lista quatro integrantes, mas o GitHub não mostra autoria dos demais. As mensagens são curtas (`Feat .md`, `Feat: relatorio`, `NEW: Diagramas sprint 1`). Não há pull requests no repositório: o código entra direto em `main`. Há um merge de `origin/main` em 16/11/2026.
+O histórico consultado tem 18 commits, todos de `BernardoApl`, entre 06/10/2026 e 30/11/2026. O README lista quatro integrantes, mas o GitHub não mostra autoria dos demais. As mensagens são curtas (`Feat .md`, `feat readme`, `NEW: Diagramas sprint 1`). Não há pull requests no repositório: o código entra direto em `main`. Há um merge de `origin/main` em 16/11/2026. Os dois commits posteriores a 24/11/2026 só alteram `README.md` e `Lab04S03/relatorio.md`. Nesse relatório, o grupo ainda registra que o pull request da avaliação deles não foi aberto (HTTP 403).
 
 A documentação acadêmica está versionada e separada por entrega (`Entrega Sprint 1` a `3`, `Lab04S01` a `Lab04S03`), com fontes PlantUML ao lado dos SVG. O `.gitignore` cobre `__pycache__`, `.venv`, `.env` e `*.sqlite3`. Não há `node_modules` nem banco de dados commitado.
 
@@ -33,26 +33,26 @@ Os nomes de pasta com espaço (`Entrega Sprint 3`) obrigam aspas em todo comando
 
 ## 4. Dificuldade de configuração (README)
 
-O README da raiz explica o objetivo, a senha de demonstração e os três perfis. No Windows, o caminho que ele descreve chega ao sistema.
+O README da raiz, no commit `be215e0`, explica o objetivo, a senha de demonstração e os três perfis. Há uma seção Windows (PowerShell, `.\.venv\Scripts\python.exe`) e uma seção Linux (`python3 -m venv`, `./.venv/bin/python`), com o aviso de instalar `python3-venv` em Debian ou Ubuntu. Na leitura de 24/11/2026 esse caminho de Linux ainda não existia, e `python3 -m venv` falhou nesta máquina até o pacote `python3.12-venv` ser instalado. O texto novo cobre esse passo.
 
-Nesta máquina (Linux) o mesmo texto não basta:
+Seguindo a seção Linux no commit `be215e0`, a partir de `Entrega Sprint 3/sistema`:
 
-- Os comandos usam PowerShell e `.\.venv\Scripts\python.exe`. No Linux o interpretador do venv é `.venv/bin/python`.
-- `python3 -m venv .venv` falhou porque o pacote `python3.12-venv` não estava instalado (`ensurepip` ausente). Foi preciso instalá-lo antes de repetir o passo.
-- O README não menciona Linux, nem que Flask e `psycopg` vêm só de `requirements.txt` (duas dependências, versões fixas).
+1. `pip install -r requirements.txt` concluiu (Flask 3.1.3 e `psycopg`).
+2. `python -m unittest discover -s tests -q` executou **26 testes, todos aprovados**, em cerca de 7 segundos.
 
-Depois desses dois ajustes, a partir de `Entrega Sprint 3/sistema`:
+O endereço publicado, https://sistema-de-moeda-estudantil-sistema.vercel.app/, em 01/12/2026 por volta das 16:46 (horário de Brasília):
 
-1. `python3 -m venv .venv` e `pip install -r requirements.txt` concluíram.
-2. `flask --app app seed-demo` criou as contas e imprimiu a senha `Demo12345!`.
-3. `python -m unittest discover -s tests -q` executou **26 testes, todos aprovados**, em cerca de 8 segundos.
+- `GET /` respondeu **HTTP 302** para `/login`.
+- `GET /login` respondeu **HTTP 200**, com o formulário em português e o token CSRF.
+- `POST /login` com `aluno@demo.local` e `Demo12345!` respondeu **HTTP 302** para `/` e gravou a sessão.
+- `GET /` já autenticado respondeu **HTTP 200**: “Olá, Aluno Demo”, saldo de 150 moedas, duas vantagens da Cantina Demo e um recebimento de 150 moedas datado de 17/11/2026.
 
-O endereço publicado, https://sistema-de-moeda-estudantil-sistema.vercel.app/, respondeu **HTTP 500** nesta data. O próprio `Lab04S02/README.md` já registra essa falha e a ausência de teste com PostgreSQL. SMTP e o comando `enviar-emails` não foram executados contra um servidor real.
+O rodapé dessa página publicada ainda diz “Ambiente local de demonstração”. A tabela de entregas do README e o `Lab04S02/README.md` continuam dizendo que a mesma URL devolveu HTTP 500 em 24/11/2026 e que o PostgreSQL não foi testado. O código não mudou desde então; o que mudou foi o serviço no ar. SMTP e o comando `enviar-emails` não foram executados contra um servidor real.
 
 ## 5. Erros e omissões nos diagramas
 
 - `Lab04S01/diagramas/IOD01-visao-geral.puml` começa com `@startdot`: é um grafo Graphviz. Os quadros `ref` são tabelas HTML de nó, e os losangos são nós `diamond`. O README dessa entrega cita a seção 17.10 da UML 2.5.1 (visão geral de interação). O desenho comunica a navegação, mas não é essa notação.
-- `Lab04S02/implantacao.puml` mostra a função Flask na Vercel ligada só a PostgreSQL. O caminho que de fato sobe com o README é SQLite, e esse nó não aparece. O diagrama se apresenta como topologia prevista. A URL publicada devolve HTTP 500, então o nó da função web não corresponde a um serviço verificado.
+- `Lab04S02/implantacao.puml` mostra a função Flask na Vercel ligada só a PostgreSQL. O caminho que o README sobe na máquina local é SQLite, e esse nó não aparece. O diagrama se apresenta como topologia prevista. Em 01/12/2026 a URL publicada serviu a aplicação e o login de demonstração, então o nó da função web corresponde a um serviço que responde. O texto de `Lab04S02/README.md` ainda descreve o HTTP 500 de 24/11/2026. Esta análise não abriu o banco da Vercel, então não confirma que o nó PostgreSQL é o que guardou o saldo de 150 moedas.
 - Nenhum diagrama de sequência cobre `POST /cupons/<id>/utilizar` (`controllers.marcar_cupom` e `services.utilizar_cupom`). O fluxo existe, tem teste (`test_cupom_usado_apenas_pela_empresa_dona`) e não está em SD08 nem na visão geral.
 
 Os dez diagramas de sequência (SD01–SD10) acompanham os fluxos que o README de Lab04S01 descreve: sessão, CSRF, crédito de 1.000 moedas só na primeira inserção do semestre, e as duas notificações do resgate em sequência. SD08 bate com `resgatar`: as duas gravações de aviso são sequenciais, não paralelas.
@@ -70,7 +70,7 @@ Os dez diagramas de sequência (SD01–SD10) acompanham os fluxos que o README d
 
 ## 7. Refatorações GRASP (PRs)
 
-As três mudanças estão em branches locais, cada uma partindo de `8a4eca7`, e foram conferidas com os mesmos 26 testes. Os patches estão em `docs/sprint4/s03/patches/`. O detalhe antes/depois está em [GRASP.md](GRASP.md).
+As três mudanças continuam válidas em `be215e0`: o código de `services.py` é o mesmo de `8a4eca7`, e `git apply --check` dos três patches passou sobre esse commit. Cada uma foi conferida com os 26 testes na leitura anterior. Os patches estão em `docs/sprint4/s03/patches/`. O detalhe antes/depois está em [GRASP.md](GRASP.md).
 
 | # | Princípio | Onde | Patch |
 |---|-----------|------|-------|
@@ -96,12 +96,12 @@ Repita o bloco para `grasp-02-credito` e `grasp-03-notificador`, cada um a parti
 
 ## 8. Conclusão
 
-O grupo entregou um Flask pequeno, com testes que passam e com diagramas de sequência próximos do código que li. O README leva um colega de Windows até as contas de demonstração. Falta o equivalente para Linux, e a publicação na Vercel, no dia desta análise, responde erro 500.
+O grupo entregou um Flask pequeno, com 26 testes que passam e com diagramas de sequência próximos do código. O README agora leva ao sistema no Windows e no Linux. Em 01/12/2026 o site publicado autenticou o aluno de demonstração e mostrou saldo e extrato. A documentação de implantação ainda descreve o HTTP 500 medido em 24/11/2026.
 
-Vale registrar os quatro integrantes no histórico, tirar o código da cópia antiga da Sprint 2 do caminho de quem for executar, e incluir o uso do cupom na modelagem. As três refatorações só movem conhecimento que hoje está solto em `services.py`: o formato do cupom, a regra das 1.000 moedas e a gravação da notificação. Nenhuma delas muda o comportamento coberto pela suíte.
+Vale atualizar esse texto, registrar os quatro integrantes no histórico, tirar o código da cópia antiga da Sprint 2 do caminho de quem for executar, e incluir o uso do cupom na modelagem. As três refatorações só movem conhecimento que hoje está solto em `services.py`: o formato do cupom, a regra das 1.000 moedas e a gravação da notificação. Nenhuma delas muda o comportamento coberto pela suíte.
 
 ## Apêndice — Prompt de slides S03
 
 ```
-Crie slides Lab04S03 MeritCoin: análise crítica de https://github.com/BernardoApl/Sistema-de-Moeda-Estudantil (Flask, SQLite/PostgreSQL, 26 testes ok, Vercel HTTP 500, IOD em Graphviz, cupom sem diagrama) e 3 refactors GRASP (gerar_codigo_cupom, credito semestral, Notificador) com before/after. Visual sóbrio; 8 slides; tom acadêmico.
+Crie slides Lab04S03 MeritCoin: análise crítica de https://github.com/BernardoApl/Sistema-de-Moeda-Estudantil no commit be215e0 (Flask, 26 testes ok, site no ar em 01/12/2026 com login do aluno demo, README de implantação ainda cita HTTP 500, IOD em Graphviz, cupom sem diagrama) e 3 refactors GRASP (gerar_codigo_cupom, credito semestral, Notificador) com before/after. Visual sóbrio; 8 slides; tom acadêmico.
 ```
