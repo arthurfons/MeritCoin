@@ -1,0 +1,26 @@
+@startuml Estados_Configuracao
+!theme plain
+title Diagrama de Estados — VersaoConfiguracao (Lab05S01)
+skinparam shadowing false
+
+[*] --> Rascunho : editar()\n[papel = ADMIN]
+
+Rascunho : ainda não é lida pelos módulos
+Rascunho --> Rascunho : atualizarCampos()\n[moedas, prazo ou limites corrigidos]
+Rascunho --> Vigente : publicar()\n[papel = ADMIN\ne moedas e prazo positivos]\n/ a vigente anterior passa a Histórica
+Rascunho --> [*] : descartar()\n/ a vigente anterior permanece
+
+Vigente : única versão consultada\npor SemesterCreditService e ResgateService
+Vigente --> Historica : substituir()\n[outra versão foi publicada]
+
+Historica : só auditoria\nnão participa de crédito nem de cupom
+Historica --> [*]
+
+legend bottom
+  O ciclo é da versão.
+  O acesso é sempre ConfiguracaoSistema,
+  uma instância só (provider singleton do Nest no AppModule).
+  Consulta: módulos autenticados. Publicação: somente ADMIN.
+  Valor inicial vigente: 1.000 moedas por semestre.
+endlegend
+@enduml

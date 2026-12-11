@@ -1,0 +1,45 @@
+@startuml Visao_Geral_Configuracao
+!theme plain
+title Diagrama de Visão Geral — Configurações do sistema (Lab05S01)
+skinparam shadowing false
+
+|Administrador|
+start
+:Autentica (JWT, papel ADMIN);
+:Pede a configuração vigente;
+
+|ConfiguracaoSistema|
+:Devolve a única versão Vigente\n(moedas por semestre, prazo do cupom, limites);
+
+|Administrador|
+:Informa os novos parâmetros;
+
+|ConfiguracaoSistema|
+if (Papel é ADMIN e os valores são válidos?) then (sim)
+  :Publica nova versão Vigente;
+  :Versão anterior passa a Histórica;
+else (não)
+  :Rejeita (403 se não for ADMIN, 400 se o valor for inválido);
+  :Módulos seguem na vigente anterior;
+  stop
+endif
+
+|Professor|
+:Solicita o crédito semestral;
+
+|SemesterCreditService|
+:Lê moedasPorSemestre na mesma instância;
+:Credita esse valor, uma vez por semestre;
+
+|ResgateService|
+:Na emissão do cupom, lê prazoValidadeCupomDias\nna mesma instância e grava expiraEm;
+
+stop
+
+legend right
+  Nenhum módulo faz new ConfiguracaoSistema().
+  A instância única é o provider do Nest no módulo raiz.
+  Fluxo alternativo: publicação recusada não troca o valor
+  que o crédito e o resgate já estão lendo.
+endlegend
+@enduml

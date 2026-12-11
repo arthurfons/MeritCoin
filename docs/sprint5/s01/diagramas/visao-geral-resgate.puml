@@ -1,0 +1,58 @@
+@startuml Visao_Geral_Resgate
+!theme plain
+title Diagrama de Visão Geral — Ciclo de vida do resgate (Lab05S01)
+skinparam shadowing false
+
+|Aluno|
+start
+:Solicita o resgate de uma vantagem;
+
+|ResgateService|
+if (Aluno autenticado e vantagem ativa?) then (sim)
+  :Cria o resgate em Solicitado;
+else (não)
+  :Recusa a solicitação\n(nenhum resgate aberto);
+  stop
+endif
+
+if (Saldo cobre o custo da vantagem?) then (sim)
+  :Emite o cupom e debita as moedas;
+  :Lê o prazo em ConfiguracaoSistema;
+  :Estado = Aguardando utilização;
+  :Envia e-mail ao aluno e à empresa\n(MailNotifierService);
+else (não)
+  :Estado = Cancelado\n(motivo: saldo insuficiente);
+  stop
+endif
+
+|Aluno|
+if (Cancela antes do uso?) then (sim)
+  |ResgateService|
+  :Estado = Cancelado;
+  :Estorna as moedas e invalida o cupom;
+  stop
+else (não)
+  |Empresa|
+  if (Informa o código dentro do prazo?) then (sim)
+    |ResgateService|
+    if (Empresa é a dona e o estado ainda é Aguardando?) then (sim)
+      :Estado = Confirmado;
+      stop
+    else (não)
+      :Rejeita a confirmação\n(cupom de outra empresa, já final,\nou tentativa de voltar a Solicitado);
+      stop
+    endif
+  else (prazo vencido)
+    |ResgateService|
+    :Estado = Expirado;
+    :Cupom deixa de valer, sem estorno;
+    stop
+  endif
+endif
+
+legend right
+  Confirmado, Cancelado e Expirado são finais.
+  Confirmar um resgate já Confirmado não o devolve a Solicitado.
+  Expirar não apaga o WalletTransaction original.
+endlegend
+@enduml

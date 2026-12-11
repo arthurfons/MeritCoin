@@ -1,0 +1,42 @@
+@startuml Estados_Resgate
+!theme plain
+title Diagrama de Estados — Resgate (Lab05S01)
+skinparam shadowing false
+
+[*] --> Solicitado : solicitar()\n[aluno autenticado\ne vantagem ativa]
+
+Solicitado --> AguardandoUtilizacao : emitirCupom()\n[saldo cobre o custo]\n/ debita moedas, gera código,\ngrava expiraEm com o prazo vigente,\nenvia e-mails
+Solicitado --> Cancelado : cancelar()\n[saldo insuficiente\nou aluno desiste antes do cupom]\n/ nenhuma moeda debitada
+
+AguardandoUtilizacao --> Confirmado : confirmar()\n[empresa dona da vantagem\ne dentro do prazo]\n/ registra usedAt
+AguardandoUtilizacao --> Cancelado : cancelar()\n[aluno dono ou ADMIN]\n/ estorna moedas e invalida o cupom
+AguardandoUtilizacao --> Expirado : expirar()\n[prazo vencido]\n/ invalida o cupom, sem estorno
+AguardandoUtilizacao --> Expirado : confirmar()\n[prazo já vencido]\n/ a confirmação fora do prazo expira
+
+Confirmado --> [*]
+Cancelado --> [*]
+Expirado --> [*]
+
+note right of Confirmado
+  Estado final.
+  solicitar, cancelar e expirar
+  são rejeitados.
+  Não há volta para Solicitado.
+end note
+
+note right of Cancelado
+  Final. Não reabre.
+end note
+
+note right of Expirado
+  Final. Empresa não confirma
+  cupom vencido.
+end note
+
+legend bottom
+  Hoje o código não tem estes estados.
+  redeem() grava CouponStatus.ATIVO na hora
+  e confirmCoupon() só aceita sair de ATIVO.
+  CANCELADO existe no enum e não é usado.
+endlegend
+@enduml

@@ -1,6 +1,6 @@
 # MeritCoin — Sistema de Moeda Estudantil
 
-**PUC Minas · Projeto de Software · Lab03 + Lab04**
+**PUC Minas · Projeto de Software · Lab03 + Lab04 + Lab05**
 
 Aplicação para reconhecimento do mérito estudantil com moeda virtual.
 
@@ -19,7 +19,7 @@ Aplicação para reconhecimento do mérito estudantil com moeda virtual.
 | **JWT + RBAC** | ALUNO, PROFESSOR, EMPRESA, ESCOLA, ADMIN |
 | **SPA** | React + Vite |
 | **Outbox** | `EmailOutbox` (SMTP opcional) |
-| **GRASP** | Information Expert, High Cohesion, Indirection — ver `docs/sprint4/s03/GRASP.md` |
+| **GRASP** | Information Expert, High Cohesion, Indirection — ver `docs/sprint4/s03/GRASP.md`; Release 03 em `docs/sprint5/s01/SELECAO-E-GRASP.md` |
 
 Detalhes: [`docs/sprint2/PADROES.md`](docs/sprint2/PADROES.md) · MER: [`docs/sprint2/mer.md`](docs/sprint2/mer.md)
 
@@ -35,6 +35,7 @@ Detalhes: [`docs/sprint2/PADROES.md`](docs/sprint2/PADROES.md) · MER: [`docs/sp
 | **Lab04S01** | Sequências + Interaction Overview | `docs/sprint4/s01/` |
 | **Lab04S02** | Implantação + Vercel/Render | `docs/sprint4/s02/` |
 | **Lab04S03** | Análise crítica + GRASP | `docs/sprint4/s03/` |
+| **Lab05S01** | Duas funcionalidades, GRASP, estados e visão geral | `docs/sprint5/s01/` |
 
 ---
 
@@ -98,7 +99,8 @@ MeritCoin/
     ├── sprint1/            # UML Lab03S01
     ├── sprint2/            # MER + padrões Lab03S02
     ├── sprint3/            # Regras Lab03S03
-    └── sprint4/            # Lab04 (s01 sequências · s02 deploy · s03 GRASP)
+    ├── sprint4/            # Lab04 (s01 sequências · s02 deploy · s03 GRASP)
+    └── sprint5/            # Lab05 (s01 seleção, GRASP e diagramas)
 ```
 
 ## Identidade visual
