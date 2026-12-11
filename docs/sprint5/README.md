@@ -2,7 +2,7 @@
 
 | Sprint | Pasta | Status no repo |
 |--------|-------|----------------|
-| S01 Seleção + GRASP + estados + visão geral | [s01/](s01/) | Duas funcionalidades analisadas; diagramas prontos para a aula |
+| S01 Seleção + GRASP + estados + visão geral | [s01/](s01/) | Duas funcionalidades analisadas, com diagramas |
 
 GitHub: https://github.com/arthurfons/MeritCoin
 

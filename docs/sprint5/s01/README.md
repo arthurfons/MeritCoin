@@ -9,7 +9,6 @@
 | Estados do resgate | [diagramas/estados-resgate.puml](diagramas/estados-resgate.puml) |
 | Visão geral da configuração | [diagramas/visao-geral-configuracao.puml](diagramas/visao-geral-configuracao.puml) |
 | Visão geral do resgate | [diagramas/visao-geral-resgate.puml](diagramas/visao-geral-resgate.puml) |
-| Roteiro da aula | [APRESENTACAO.md](APRESENTACAO.md) |
 
 ## Funcionalidades escolhidas
 

@@ -137,4 +137,4 @@ Decisões de negócio usadas nos diagramas, porque o enunciado não as fixa:
 
 ## O que esta sprint não faz
 
-Não há migration, não há endpoint novo e a demo em aula continua sendo a Release 02: o professor recebe 1.000, o aluno resgata e a empresa confirma um cupom que nasce `ATIVO`. Os diagramas mostram o alvo. O código mostra o ponto de partida.
+Não há migration nem endpoint novo. Os diagramas descrevem o alvo. O código em execução continua o da Release 02: o professor recebe 1.000, o aluno resgata e a empresa confirma um cupom que nasce `ATIVO`.
